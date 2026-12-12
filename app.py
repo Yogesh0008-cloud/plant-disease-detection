@@ -1,4 +1,5 @@
 from flask_wtf.csrf import CSRFProtect
+from dotenv import load_dotenv
 from flask import (
     Flask, render_template, request, redirect, session, send_file,
     send_from_directory, url_for, flash, abort
@@ -18,6 +19,7 @@ import secrets
 import uuid
 
 BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env")
 DATABASE_PATH = BASE_DIR / "predictions.db"
 UPLOAD_FOLDER = BASE_DIR / "uploads"
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg"}
@@ -438,7 +440,7 @@ def login_user():
     return redirect(url_for("login"))
 
 
-@app.route("/logout")
+@app.route("/logout", methods=["POST"])
 def logout():
     session.clear()
     return redirect(url_for("login"))
