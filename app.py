@@ -41,6 +41,9 @@ app.config.update(
     SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "0") == "1",
 )
 
+# Enable CSRF validation for all POST/PUT/PATCH/DELETE requests.
+csrf = CSRFProtect(app)
+
 @contextmanager
 def get_db():
     conn = sqlite3.connect(DATABASE_PATH)
