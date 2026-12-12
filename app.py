@@ -1,3 +1,4 @@
+from flask_wtf.csrf import CSRFProtect
 from flask import (
     Flask, render_template, request, redirect, session, send_file,
     send_from_directory, url_for, flash, abort
