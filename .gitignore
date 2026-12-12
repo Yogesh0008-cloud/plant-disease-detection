@@ -1,6 +1,26 @@
+# Python
 __pycache__/
-*.pyc
-uploads/*
-dataset/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Virtual environments and local configuration
 venv/
+.venv/
 .env
+.env.*
+!.env.example
+
+# User uploads and generated reports
+uploads/*
+!uploads/.gitkeep
+report.pdf
+*.pdf.tmp
+
+# Local databases and prediction history (may contain user data)
+predictions.db
+predictions.db-*
+history.txt
+
+# Datasets and training artifacts
+dataset/

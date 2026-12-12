@@ -84,6 +84,7 @@
         <form
 action="{{ url_for('login_user') }}"
 method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
     <div class="input-group">
 
