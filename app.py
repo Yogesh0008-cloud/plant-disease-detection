@@ -65,6 +65,8 @@ def init_db():
         }
         if "user_id" not in prediction_columns:
             conn.execute("ALTER TABLE predictions ADD COLUMN user_id INTEGER")
+        if "image" not in prediction_columns:
+            conn.execute("ALTER TABLE predictions ADD COLUMN image TEXT")
         conn.execute(
             "CREATE INDEX IF NOT EXISTS idx_predictions_user_id "
             "ON predictions(user_id)"
@@ -158,6 +160,13 @@ def file_too_large(_error):
 def uploaded_file(filename):
     if "user_id" not in session:
         abort(401)
+    with get_db() as conn:
+        owned_image = conn.execute(
+            "SELECT 1 FROM predictions WHERE user_id = ? AND image = ?",
+            (session["user_id"], filename),
+        ).fetchone()
+    if not owned_image:
+        abort(404)
     return send_from_directory(UPLOAD_FOLDER, filename)
 
 
@@ -214,9 +223,9 @@ def predict():
     current_time = datetime.now().strftime("%d-%m-%Y %I:%M:%S %p")
     with get_db() as conn:
         conn.execute(
-            """INSERT INTO predictions (disease, confidence, time, user_id)
-               VALUES (?, ?, ?, ?)""",
-            (disease, confidence, current_time, session["user_id"]),
+            """INSERT INTO predictions (disease, confidence, time, user_id, image)
+               VALUES (?, ?, ?, ?, ?)""",
+            (disease, confidence, current_time, session["user_id"], filename),
         )
 
     treatment = treatments.get(disease, "Treatment not found")
