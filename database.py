@@ -34,6 +34,8 @@ def init_db():
         }
         if "user_id" not in columns:
             conn.execute("ALTER TABLE predictions ADD COLUMN user_id INTEGER")
+        if "image" not in columns:
+            conn.execute("ALTER TABLE predictions ADD COLUMN image TEXT")
 
         conn.execute(
             "CREATE INDEX IF NOT EXISTS idx_predictions_user_id "
