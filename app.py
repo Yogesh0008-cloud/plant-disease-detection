@@ -9,6 +9,7 @@ from werkzeug.utils import secure_filename
 from io import BytesIO
 from pathlib import Path
 import sqlite3
+from contextlib import contextmanager
 import numpy as np
 import cv2
 import os
@@ -37,10 +38,18 @@ app.config.update(
     SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "0") == "1",
 )
 
+@contextmanager
 def get_db():
     conn = sqlite3.connect(DATABASE_PATH)
     conn.row_factory = sqlite3.Row
-    return conn
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
 
 
 def init_db():
